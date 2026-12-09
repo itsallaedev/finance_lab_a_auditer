@@ -2,19 +2,20 @@ import pymysql
 import config
 
 
-def get_connection():
+def get_connection(role):
+    user, password = config.DB_CREDENTIALS[role]
     return pymysql.connect(
         host=config.DB_HOST,
         port=config.DB_PORT,
-        user=config.DB_USER,
-        password=config.DB_PASSWORD,
+        user=user,
+        password=password,
         database=config.DB_NAME,
         cursorclass=pymysql.cursors.DictCursor,
     )
 
 
-def lire(sql, params=None):
-    conn = get_connection()
+def lire(role, sql, params=None):
+    conn = get_connection(role)
     try:
         with conn.cursor() as cur:
             cur.execute(sql, params)
@@ -23,8 +24,8 @@ def lire(sql, params=None):
         conn.close()
 
 
-def ecrire(sql, params=None):
-    conn = get_connection()
+def ecrire(role, sql, params=None):
+    conn = get_connection(role)
     try:
         with conn.cursor() as cur:
             cur.execute(sql, params)
